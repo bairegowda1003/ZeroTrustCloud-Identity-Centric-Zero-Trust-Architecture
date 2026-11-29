@@ -1,0 +1,4 @@
+# Keep the three published SHA-256 values stable across Git checkout settings.
+/trivy/reports/order-api-v1.1-vuln.json -text
+/trivy/reports/order-api-v1.2-clean.json -text
+/cosign/signatures/verified-signatures.json -text

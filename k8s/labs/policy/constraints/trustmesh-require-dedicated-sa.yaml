@@ -1,0 +1,14 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRequiredServiceAccount
+metadata:
+  name: trustmesh-require-dedicated-sa
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups:
+          - apps
+        kinds:
+          - Deployment
+    namespaces:
+      - trustmesh-lab

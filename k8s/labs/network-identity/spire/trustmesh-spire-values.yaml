@@ -1,0 +1,40 @@
+global:
+  spire:
+    trustDomain: trustmesh.local
+    persistence:
+      storageClass: standard
+
+spire-server:
+  enabled: true
+  kind: statefulset
+  controllerManager:
+    enabled: true
+  externalControllerManagers:
+    enabled: true
+
+spire-agent:
+  enabled: true
+
+spiffe-csi-driver:
+  enabled: true
+
+spiffe-oidc-discovery-provider:
+  enabled: false
+
+tornjak-frontend:
+  enabled: false
+
+upstream:
+  enabled: false
+
+spike-keeper:
+  enabled: false
+
+spike-nexus:
+  enabled: false
+
+spike-pilot:
+  enabled: false
+
+spire-identity-exchange:
+  enabled: false

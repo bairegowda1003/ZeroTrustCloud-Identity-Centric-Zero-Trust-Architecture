@@ -1,0 +1,43 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8scontainersecurity
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sContainerSecurity
+      validation:
+        legacySchema: false
+  targets:
+    - rego: |
+        package k8scontainersecurity
+
+        violation[{"msg": msg}] {
+          podspec := input.review.object.spec.template.spec
+          container := object.get(podspec, "containers", [])[_]
+          object.get(object.get(container, "securityContext", {}), "privileged", false) == true
+          msg := sprintf("TrustMesh: container %q must not be privileged", [container.name])
+        }
+
+        violation[{"msg": msg}] {
+          podspec := input.review.object.spec.template.spec
+          container := object.get(podspec, "initContainers", [])[_]
+          object.get(object.get(container, "securityContext", {}), "privileged", false) == true
+          msg := sprintf("TrustMesh: init container %q must not be privileged", [container.name])
+        }
+
+        violation[{"msg": msg}] {
+          podspec := input.review.object.spec.template.spec
+          container := object.get(podspec, "containers", [])[_]
+          object.get(object.get(container, "securityContext", {}), "allowPrivilegeEscalation", null) != false
+          msg := sprintf("TrustMesh: container %q must explicitly disable privilege escalation", [container.name])
+        }
+
+        violation[{"msg": msg}] {
+          podspec := input.review.object.spec.template.spec
+          container := object.get(podspec, "initContainers", [])[_]
+          object.get(object.get(container, "securityContext", {}), "allowPrivilegeEscalation", null) != false
+          msg := sprintf("TrustMesh: init container %q must explicitly disable privilege escalation", [container.name])
+        }
+      target: admission.k8s.gatekeeper.sh

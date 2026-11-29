@@ -1,0 +1,14 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sWorkloadHardening
+metadata:
+  name: trustmesh-workload-hardening
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups:
+          - apps
+        kinds:
+          - Deployment
+    namespaces:
+      - trustmesh-lab

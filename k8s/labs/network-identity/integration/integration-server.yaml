@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trustmesh-integration-server
+  namespace: trustmesh-integration-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trustmesh-integration-server
+  template:
+    metadata:
+      labels:
+        app: trustmesh-integration-server
+    spec:
+      serviceAccountName: trustmesh-integration-server
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:stable-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trustmesh-integration-server
+  namespace: trustmesh-integration-test
+spec:
+  selector:
+    app: trustmesh-integration-server
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP

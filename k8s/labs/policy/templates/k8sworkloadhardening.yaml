@@ -1,0 +1,63 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8sworkloadhardening
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sWorkloadHardening
+      validation:
+        legacySchema: false
+  targets:
+    - rego: |
+        package k8sworkloadhardening
+
+        all_containers[c] {
+          c := input.review.object.spec.template.spec.containers[_]
+        }
+
+        all_containers[c] {
+          c := input.review.object.spec.template.spec.initContainers[_]
+        }
+
+        has_drop_all(drops) {
+          drops[_] == "ALL"
+        }
+
+        violation[{"msg": msg}] {
+          pod := input.review.object.spec.template.spec
+          c := all_containers[_]
+          podsc := object.get(pod, "securityContext", {})
+          csc := object.get(c, "securityContext", {})
+          effective := object.get(csc, "runAsNonRoot", object.get(podsc, "runAsNonRoot", null))
+          effective != true
+          msg := sprintf("TrustMesh: container %q must run as non-root", [c.name])
+        }
+
+        violation[{"msg": msg}] {
+          pod := input.review.object.spec.template.spec
+          c := all_containers[_]
+          podsc := object.get(pod, "securityContext", {})
+          csc := object.get(c, "securityContext", {})
+          seccomp := object.get(csc, "seccompProfile", object.get(podsc, "seccompProfile", {}))
+          object.get(seccomp, "type", "") != "RuntimeDefault"
+          msg := sprintf("TrustMesh: container %q must use RuntimeDefault seccomp", [c.name])
+        }
+
+        violation[{"msg": msg}] {
+          c := all_containers[_]
+          csc := object.get(c, "securityContext", {})
+          caps := object.get(csc, "capabilities", {})
+          drops := object.get(caps, "drop", [])
+          not has_drop_all(drops)
+          msg := sprintf("TrustMesh: container %q must drop ALL capabilities", [c.name])
+        }
+
+        violation[{"msg": msg}] {
+          c := all_containers[_]
+          csc := object.get(c, "securityContext", {})
+          object.get(csc, "readOnlyRootFilesystem", null) != true
+          msg := sprintf("TrustMesh: container %q must use a read-only root filesystem", [c.name])
+        }
+      target: admission.k8s.gatekeeper.sh

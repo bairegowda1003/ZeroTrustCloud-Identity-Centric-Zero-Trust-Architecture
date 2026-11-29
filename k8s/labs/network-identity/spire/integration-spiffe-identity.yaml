@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: trustmesh-integration-verifier
+  namespace: trustmesh-integration-test
+automountServiceAccountToken: false
+---
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterSPIFFEID
+metadata:
+  name: trustmesh-integration-workload-identity
+spec:
+  className: trustmesh-spire-trustmesh-spire
+  hint: trustmesh-integration
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: trustmesh-integration-test
+  podSelector:
+    matchLabels:
+      app: trustmesh-integration-verifier
+  spiffeIDTemplate: "spiffe://{{ .TrustDomain }}/ns/{{ .PodMeta.Namespace }}/sa/{{ .PodSpec.ServiceAccountName }}"

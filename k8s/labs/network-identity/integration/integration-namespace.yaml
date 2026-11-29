@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: trustmesh-integration-test
+  labels:
+    istio-injection: enabled
+    app.kubernetes.io/part-of: trustmesh
+    trustmesh.io/experiment: phase-6-7

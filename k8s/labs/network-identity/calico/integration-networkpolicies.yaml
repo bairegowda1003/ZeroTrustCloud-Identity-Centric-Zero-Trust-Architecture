@@ -1,0 +1,33 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: trustmesh-integration-default-deny
+  namespace: trustmesh-integration-test
+spec:
+  podSelector:
+    matchLabels:
+      app: trustmesh-integration-server
+  policyTypes:
+    - Ingress
+  ingress: []
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: trustmesh-integration-allow-authorized
+  namespace: trustmesh-integration-test
+spec:
+  podSelector:
+    matchLabels:
+      app: trustmesh-integration-server
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: trustmesh-integration-client
+              role: authorized
+      ports:
+        - protocol: TCP
+          port: 8080

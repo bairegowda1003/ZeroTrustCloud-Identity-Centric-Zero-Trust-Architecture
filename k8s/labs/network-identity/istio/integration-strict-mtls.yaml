@@ -1,0 +1,11 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: trustmesh-integration-strict-mtls
+  namespace: trustmesh-integration-test
+spec:
+  selector:
+    matchLabels:
+      app: trustmesh-integration-server
+  mtls:
+    mode: STRICT
