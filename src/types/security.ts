@@ -38,18 +38,6 @@ export interface SecurityFinding {
   isDemoData: true; // Enforces honest data tagging
 }
 
-export interface IntegrationProvider {
-  id: string;
-  name: string;
-  shortName: string;
-  category: 'Cloud Provider' | 'Policy Engine' | 'Service Mesh' | 'Identity Attestor' | 'Supply Chain';
-  status: 'Connected' | 'Active' | 'Ready to Connect' | 'Not Connected' | 'Configured';
-  targetPhase?: string;
-  description: string;
-  plannedCapability: string;
-  healthScore: number | null;
-}
-
 export type ActiveModule = 
   | 'command_center'
   | 'workload_identity'

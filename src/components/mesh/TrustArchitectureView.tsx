@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, ChevronDown, CheckCircle2, Layers, Lock, RefreshCw, X } from 'lucide-react';
-import { useSource } from '../../hooks/useCommandSources';
+import { mountRequests, useSource } from '../../hooks/useCommandSources';
 import { requestSecurityNetwork, snapshotAgeReason } from '../../utils/securityNetwork';
 import { requestSecurityVerification } from '../../utils/securityVerification';
 import { SnapshotTime } from '../SnapshotTime';
@@ -8,7 +8,7 @@ import { ArchitectureScene, serverScope } from './ArchitectureScene';
 import { Checks, labels, MeshPolicies, networkEndpoint, PodEvidence, podTitle, Policies, verificationEndpoint } from './NetworkEvidence';
 
 export function TrustArchitectureView() {
-  const network = useSource(requestSecurityNetwork,snapshotAgeReason);
+  const network = useSource(requestSecurityNetwork,snapshotAgeReason,mountRequests.network);
   const verification = useSource(requestSecurityVerification,snapshotAgeReason);
   const data = network.data;
   const { pods, policies, auth, ports, matchesSource } = serverScope(data);

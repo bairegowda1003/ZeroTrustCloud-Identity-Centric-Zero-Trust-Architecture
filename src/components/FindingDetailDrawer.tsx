@@ -27,6 +27,45 @@ const DOMAIN_LABELS: Record<string, string> = {
 
 type TabId = 'overview' | 'evidence' | 'remediation';
 
+export async function copyFindingBlock(block: HTMLElement) {
+  const doc = block.ownerDocument;
+  try {
+    const clipboard = doc.defaultView?.navigator.clipboard;
+    if (clipboard) {
+      await clipboard.writeText(block.textContent ?? '');
+      return 'Copied';
+    }
+  } catch {
+    // Preserve manual copy when the browser denies clipboard access.
+  }
+  const selection = doc.getSelection();
+  if (selection) {
+    const range = doc.createRange();
+    range.selectNodeContents(block);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  return 'Copy manually';
+}
+
+function FindingCopyButton() {
+  const [label, setLabel] = useState('Copy');
+  React.useEffect(() => {
+    if (label === 'Copy') return;
+    const timer = window.setTimeout(() => setLabel('Copy'), 2000);
+    return () => window.clearTimeout(timer);
+  }, [label]);
+  return (
+    <button className="drawer-copy-btn" onClick={async event => {
+      const block = event.currentTarget.closest('.drawer-code-block')?.querySelector('pre');
+      if (block) setLabel(await copyFindingBlock(block));
+    }}>
+      {label === 'Copied' ? <Check size={12} /> : <Copy size={12} />}
+      {label}
+    </button>
+  );
+}
+
 export const FindingDetailDrawer: React.FC<FindingDetailDrawerProps> = ({
   finding,
   isOpen,
@@ -34,16 +73,8 @@ export const FindingDetailDrawer: React.FC<FindingDetailDrawerProps> = ({
   onStatusChange,
 }) => {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
-  const [copied, setCopied] = useState(false);
 
   if (!finding) return null;
-
-  const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
 
   const tabs: { id: TabId; label: string }[] = [
     { id: 'overview', label: 'Overview' },
@@ -208,13 +239,7 @@ export const FindingDetailDrawer: React.FC<FindingDetailDrawerProps> = ({
                   <div className="drawer-code-block" style={{ marginBottom: '20px' }}>
                     <div className="drawer-code-header">
                       <span className="drawer-code-lang">rego / yaml</span>
-                      <button
-                        className="drawer-copy-btn"
-                        onClick={() => handleCopy(finding.regoOrConfigSnippet || '')}
-                      >
-                        {copied ? <Check size={12} /> : <Copy size={12} />}
-                        {copied ? 'Copied' : 'Copy'}
-                      </button>
+                      <FindingCopyButton />
                     </div>
                     <pre className="drawer-code-content">{finding.regoOrConfigSnippet}</pre>
                   </div>
@@ -227,24 +252,7 @@ export const FindingDetailDrawer: React.FC<FindingDetailDrawerProps> = ({
               <div className="drawer-code-block">
                 <div className="drawer-code-header">
                   <span className="drawer-code-lang">json</span>
-                  <button
-                    className="drawer-copy-btn"
-                    onClick={() => handleCopy(JSON.stringify({
-                      findingId: finding.id,
-                      cveOrRuleId: finding.cveOrRuleId,
-                      severity: finding.severity,
-                      riskScore: finding.riskScore,
-                      domain: finding.domain,
-                      status: finding.status,
-                      affectedAsset: finding.affectedAsset,
-                      cluster: finding.cluster,
-                      namespace: finding.namespace,
-                      isDemoData: finding.isDemoData,
-                    }, null, 2))}
-                  >
-                    {copied ? <Check size={12} /> : <Copy size={12} />}
-                    {copied ? 'Copied' : 'Copy'}
-                  </button>
+                  <FindingCopyButton />
                 </div>
                 <pre className="drawer-code-content">
                   {JSON.stringify({
@@ -275,13 +283,7 @@ export const FindingDetailDrawer: React.FC<FindingDetailDrawerProps> = ({
                 <div className="drawer-code-block" style={{ marginBottom: '16px' }}>
                   <div className="drawer-code-header">
                     <span className="drawer-code-lang">fix</span>
-                    <button
-                      className="drawer-copy-btn"
-                      onClick={() => handleCopy(finding.regoOrConfigSnippet || '')}
-                    >
-                      {copied ? <Check size={12} /> : <Copy size={12} />}
-                      {copied ? 'Copied' : 'Copy'}
-                    </button>
+                    <FindingCopyButton />
                   </div>
                   <pre className="drawer-code-content">{finding.regoOrConfigSnippet}</pre>
                 </div>

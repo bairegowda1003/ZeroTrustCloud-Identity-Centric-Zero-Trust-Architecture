@@ -9,7 +9,7 @@ import { FindingDetailDrawer } from './components/FindingDetailDrawer';
 import { EnvironmentIntegrations } from './components/EnvironmentIntegrations';
 import { environmentStatus } from './utils/labEvidence';
 import { WorkspacePreferences } from './components/WorkspacePreferences';
-import { useSource } from './hooks/useCommandSources';
+import { mountRequests, useSource } from './hooks/useCommandSources';
 import { requestKubernetesStatus, snapshotAgeReason } from './utils/kubernetesStatus';
 import { IdentityAccessView } from './components/identity/IdentityAccessView';
 import { PolicyGovernanceView } from './components/policies/PolicyGovernanceView';
@@ -32,7 +32,7 @@ export const App: React.FC = () => {
   const [currentModule, setCurrentModule] = useState<ActiveModule>('command_center');
   const [commandCenterTab, setCommandCenterTab] = useState<CommandCenterTab>('overview');
   const [findings, setFindings] = useState<SecurityFinding[]>(INITIAL_DEMO_FINDINGS);
-  const cluster = useSource(requestKubernetesStatus, snapshotAgeReason);
+  const cluster = useSource(requestKubernetesStatus, snapshotAgeReason, mountRequests.cluster);
   const [pinned, setPinned] = useState(false);
   const settings = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);

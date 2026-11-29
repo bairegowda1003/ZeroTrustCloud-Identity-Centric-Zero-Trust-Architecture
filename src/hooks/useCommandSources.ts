@@ -1,9 +1,17 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LiveKubernetesStatusResponse } from '../utils/kubernetesStatus';
+import { requestKubernetesStatus, type LiveKubernetesStatusResponse } from '../utils/kubernetesStatus';
+import { shareObservation } from '../utils/shareObservation';
 import * as identity from '../utils/identityWorkloads';
 import * as policy from '../utils/gatekeeperPolicies';
 import * as network from '../utils/securityNetwork';
 import * as verification from '../utils/securityVerification';
+
+export const mountRequests = {
+  cluster: shareObservation(requestKubernetesStatus),
+  identity: shareObservation(identity.requestIdentityWorkloads),
+  policy: shareObservation(policy.requestGatekeeperPolicies),
+  network: shareObservation(network.requestSecurityNetwork),
+};
 
 export interface Observation<T> {
   data: T | null;
@@ -17,6 +25,7 @@ export interface Observation<T> {
 export function useSource<T extends { collectedAt: string }>(
   request: (signal: AbortSignal) => Promise<T>,
   ageReason: (time: string, now: number) => string | null,
+  mountRequest = request,
 ): Observation<T> {
   const [data, setData] = useState<T | null>(null);
   const [retrievedAt, setRetrievedAt] = useState<string | null>(null);
@@ -24,14 +33,14 @@ export function useSource<T extends { collectedAt: string }>(
   const [isLoading, setLoading] = useState(true);
   const [age, setAge] = useState<string | null>(null);
   const active = useRef<AbortController>();
-  const refresh = useCallback(async () => {
+  const collect = useCallback(async (load: typeof request) => {
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
     setLoading(true);
     setError(null);
     try {
-      const next = await request(controller.signal);
+      const next = await load(controller.signal);
       if (controller.signal.aborted) return;
       setData(next);
       setRetrievedAt(new Date().toISOString());
@@ -41,11 +50,12 @@ export function useSource<T extends { collectedAt: string }>(
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [request, ageReason]);
+  }, [ageReason]);
+  const refresh = useCallback(() => collect(request), [collect, request]);
   useEffect(() => {
-    void refresh();
+    void collect(mountRequest);
     return () => active.current?.abort();
-  }, [refresh]);
+  }, [collect, mountRequest]);
   useEffect(() => {
     if (!data) return;
     const timer = setInterval(() => setAge(ageReason(data.collectedAt, Date.now())), 1000);
@@ -59,9 +69,9 @@ export function useSource<T extends { collectedAt: string }>(
 export function useCommandSources(cluster: Observation<LiveKubernetesStatusResponse>) {
   return {
     cluster,
-    policy: useSource(policy.requestGatekeeperPolicies, policy.snapshotAgeReason),
-    network: useSource(network.requestSecurityNetwork, network.snapshotAgeReason),
-    identity: useSource(identity.requestIdentityWorkloads, identity.snapshotAgeReason),
+    policy: useSource(policy.requestGatekeeperPolicies, policy.snapshotAgeReason, mountRequests.policy),
+    network: useSource(network.requestSecurityNetwork, network.snapshotAgeReason, mountRequests.network),
+    identity: useSource(identity.requestIdentityWorkloads, identity.snapshotAgeReason, mountRequests.identity),
     verification: useSource(verification.requestSecurityVerification, verification.snapshotAgeReason),
   };
 }

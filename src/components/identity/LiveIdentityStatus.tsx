@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import { RefreshCw, Network, Fingerprint, Boxes, KeyRound } from 'lucide-react';
-import { useSource, type Observation } from '../../hooks/useCommandSources';
+import { mountRequests, useSource, type Observation } from '../../hooks/useCommandSources';
 import * as identity from '../../utils/identityWorkloads';
 import * as verification from '../../utils/securityVerification';
 import { identityRelationships, registrationMatch, replicaReadiness } from '../../utils/identityFabric';
@@ -16,7 +16,7 @@ function state<T extends object>(feed: Observation<T>) {
 }
 
 export function LiveIdentityStatus() {
-  const inventory=useSource(identity.requestIdentityWorkloads,identity.snapshotAgeReason);
+  const inventory=useSource(identity.requestIdentityWorkloads,identity.snapshotAgeReason,mountRequests.identity);
   const verificationFeed=useSource(verification.requestSecurityVerification,verification.snapshotAgeReason);
   return <IdentityEvidence inventory={inventory} verificationFeed={verificationFeed}/>;
 }

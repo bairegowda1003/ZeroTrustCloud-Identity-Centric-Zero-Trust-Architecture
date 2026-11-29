@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Database, GitBranch, Layers3, RefreshCw, Shield, X } from 'lucide-react';
-import { useSource, type Observation } from '../../hooks/useCommandSources';
+import { mountRequests, useSource, type Observation } from '../../hooks/useCommandSources';
 import { requestGatekeeperPolicies, snapshotAgeReason, type LiveGatekeeperConstraint as Constraint } from '../../utils/gatekeeperPolicies';
 import * as verification from '../../utils/securityVerification';
 import { SnapshotTime } from '../SnapshotTime';
@@ -11,11 +11,12 @@ import { guardian, scope, summary, webhook } from './policyPresentation';
 const policyApi = '/api/policies/gatekeeper';
 const verifyApi = '/api/security/verification';
 
-async function availablePolicies(signal: AbortSignal) {
-  const response = await requestGatekeeperPolicies(signal);
+async function availablePolicies(signal: AbortSignal, load = requestGatekeeperPolicies) {
+  const response = await load(signal);
   if (!response.available) throw new Error(response.error || 'Gatekeeper inventory unavailable');
   return response;
 }
+const mountPolicies = (signal: AbortSignal) => availablePolicies(signal, mountRequests.policy);
 function freshness(source: Observation<unknown>) {
   if (source.staleReason) return 'Last-known snapshot';
   if (source.isLoading) return 'Collecting';
@@ -66,7 +67,7 @@ function Inspector({row, state, collected, checks, verificationState, navigate, 
 }
 
 export function LiveGatekeeperStatus() {
-  const policy=useSource(availablePolicies,snapshotAgeReason);
+  const policy=useSource(availablePolicies,snapshotAgeReason,mountPolicies);
   const verified=useSource(verification.requestSecurityVerification,verification.snapshotAgeReason);
   const [selection,select]=useState<string|null>(null);
   const [traceRun, replayTrace] = useState(0);

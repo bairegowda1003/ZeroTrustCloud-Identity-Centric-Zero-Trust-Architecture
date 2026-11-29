@@ -8,8 +8,6 @@ import {
   ChevronUp,
   ExternalLink,
   ShieldAlert,
-  Server,
-  Layers,
 } from 'lucide-react';
 import { AdmissionDecisionRecord } from '../../types/policy';
 
