@@ -1,0 +1,11 @@
+===== SELECTIVE-ALLOW CONNECTIVITY =====
+2026-11-16T16:35:45+05:30
+Server Pod IP: 10.245.21.10
+===== authorized-client =====
+authorized-client_EXIT_CODE=0
+AUTHORIZED_RESULT=PASS_ALLOWED
+===== unauthorized-client =====
+wget: download timed out
+command terminated with exit code 1
+unauthorized-client_EXIT_CODE=1
+UNAUTHORIZED_RESULT=PASS_CONNECTION_FAILED

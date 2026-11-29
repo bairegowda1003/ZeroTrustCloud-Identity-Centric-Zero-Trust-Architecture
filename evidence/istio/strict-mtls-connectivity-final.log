@@ -1,0 +1,15 @@
+===== EXPERIMENT METADATA =====
+2026-11-16T23:41:59+05:30
+kind-trustmesh-network-lab
+
+===== LIVE STRICT MTLS POLICY =====
+NAME                           MODE     AGE
+trustmesh-server-strict-mtls   STRICT   12m
+
+===== MESH CLIENT =====
+MESH_CLIENT_EXIT_CODE=0
+
+===== PLAINTEXT CLIENT =====
+wget: error getting response: Connection reset by peer
+command terminated with exit code 1
+PLAINTEXT_CLIENT_EXIT_CODE=1

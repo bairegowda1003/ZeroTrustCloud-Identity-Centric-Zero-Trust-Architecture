@@ -1,0 +1,18 @@
+
+===== CLIENT=authorized TARGET=http://trustmesh-integration-server:8080 =====
+EXIT_CODE=0
+
+===== CLIENT=authorized TARGET=http://10.245.21.54:8080 =====
+wget: server returned error: HTTP/1.1 503 Service Unavailable
+command terminated with exit code 1
+EXIT_CODE=1
+
+===== CLIENT=unauthorized TARGET=http://trustmesh-integration-server:8080 =====
+wget: download timed out
+command terminated with exit code 1
+EXIT_CODE=1
+
+===== CLIENT=unauthorized TARGET=http://10.245.21.54:8080 =====
+wget: download timed out
+command terminated with exit code 1
+EXIT_CODE=1

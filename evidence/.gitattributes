@@ -1,0 +1,4 @@
+# Preserve the bytes identified by the historical artifact hashes on checkout.
+*.log -text
+*.json -text
+calico/NETWORK_POLICY_EXPERIMENT_SUMMARY.md -text

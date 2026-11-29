@@ -1,0 +1,15 @@
+===== FINAL AUTHORIZED CONNECTIVITY =====
+AUTHORIZED_EXIT_CODE=0
+
+===== FINAL UNAUTHORIZED CONNECTIVITY =====
+wget: download timed out
+command terminated with exit code 1
+UNAUTHORIZED_EXIT_CODE=1
+
+===== FINAL PLAINTEXT CONNECTIVITY =====
+wget: error getting response: Connection reset by peer
+command terminated with exit code 1
+PLAINTEXT_EXIT_CODE=1
+
+===== VERIFIER COMPLETION =====
+Succeeded

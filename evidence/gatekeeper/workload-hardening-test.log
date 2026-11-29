@@ -1,0 +1,27 @@
+===== PHASE 6.3 EXPERIMENT METADATA =====
+2026-11-16T15:52:13+05:30
+kind-trustmesh-lab
+
+===== TEST: nonroot =====
+Error from server (Forbidden): error when creating "/tmp/trustmesh-hardening-nonroot.json": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-workload-hardening] TrustMesh: container "nginx" must run as non-root
+nonroot_EXIT_CODE=1
+
+===== TEST: seccomp =====
+Error from server (Forbidden): error when creating "/tmp/trustmesh-hardening-seccomp.json": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-workload-hardening] TrustMesh: container "nginx" must use RuntimeDefault seccomp
+seccomp_EXIT_CODE=1
+
+===== TEST: capabilities =====
+Error from server (Forbidden): error when creating "/tmp/trustmesh-hardening-capabilities.json": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-workload-hardening] TrustMesh: container "nginx" must drop ALL capabilities
+capabilities_EXIT_CODE=1
+
+===== TEST: readonly =====
+Error from server (Forbidden): error when creating "/tmp/trustmesh-hardening-readonly.json": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-workload-hardening] TrustMesh: container "nginx" must use a read-only root filesystem
+readonly_EXIT_CODE=1
+
+===== TEST: initcontainer =====
+Error from server (Forbidden): error when creating "/tmp/trustmesh-hardening-initcontainer.json": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-workload-hardening] TrustMesh: container "insecure-init" must use a read-only root filesystem
+initcontainer_EXIT_CODE=1
+
+===== TEST: compliant =====
+deployment.apps/trustmesh-hardening-compliant created (server dry run)
+compliant_EXIT_CODE=0

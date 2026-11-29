@@ -1,0 +1,7 @@
+===== BASELINE CONNECTIVITY =====
+2026-11-16T16:28:16+05:30
+Server Pod IP: 10.245.21.10
+===== authorized-client =====
+authorized-client_EXIT_CODE=0
+===== unauthorized-client =====
+unauthorized-client_EXIT_CODE=0

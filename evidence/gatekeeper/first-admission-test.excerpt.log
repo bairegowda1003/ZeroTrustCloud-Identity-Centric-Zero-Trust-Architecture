@@ -1,0 +1,9 @@
+===== EXPERIMENT METADATA =====
+2026-11-16T14:53:32+05:30
+kind-trustmesh-lab
+===== DENY TEST =====
+Error from server (Forbidden): error when creating "/tmp/trustmesh-denied.yaml": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-require-dedicated-sa] TrustMesh policy: Deployment must specify a non-default ServiceAccount
+DENY_EXIT_CODE=1
+===== ALLOW TEST =====
+deployment.apps/trustmesh-compliant-test created (server dry run)
+ALLOW_EXIT_CODE=0

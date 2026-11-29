@@ -1,0 +1,13 @@
+===== DEFAULT-DENY CONNECTIVITY =====
+2026-11-16T16:33:07+05:30
+Server Pod IP: 10.245.21.10
+===== authorized-client =====
+wget: download timed out
+command terminated with exit code 1
+authorized-client_EXIT_CODE=1
+authorized-client_RESULT=BLOCKED_OR_CONNECTION_FAILED
+===== unauthorized-client =====
+wget: download timed out
+command terminated with exit code 1
+unauthorized-client_EXIT_CODE=1
+unauthorized-client_RESULT=BLOCKED_OR_CONNECTION_FAILED

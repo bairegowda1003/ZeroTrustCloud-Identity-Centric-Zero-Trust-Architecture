@@ -1,0 +1,6 @@
+===== TEST A: PRIVILEGED CONTAINER (CORRECTED) =====
+2026-11-16T15:40:49+05:30
+kind-trustmesh-lab
+Error from server (Forbidden): error when creating "/tmp/trustmesh-security-privileged.json": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-container-security] TrustMesh: container "nginx" must explicitly disable privilege escalation
+[trustmesh-container-security] TrustMesh: container "nginx" must not be privileged
+PRIVILEGED_EXIT_CODE=1

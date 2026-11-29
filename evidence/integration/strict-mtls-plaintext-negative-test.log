@@ -1,0 +1,7 @@
+===== ISTIO-INJECTED AUTHORIZED CLIENT =====
+MTLS_CLIENT_EXIT_CODE=0
+
+===== PLAINTEXT AUTHORIZED-LABEL CLIENT =====
+wget: error getting response: Connection reset by peer
+command terminated with exit code 1
+PLAINTEXT_CLIENT_EXIT_CODE=1

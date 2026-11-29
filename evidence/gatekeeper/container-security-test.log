@@ -1,0 +1,12 @@
+===== EXPERIMENT METADATA =====
+2026-11-16T15:01:52+05:30
+kind-trustmesh-lab
+===== TEST A: PRIVILEGED CONTAINER =====
+The Deployment "trustmesh-security-privileged" is invalid: spec.template.spec.containers[0].securityContext: Invalid value: {"Capabilities":null,"Privileged":true,"SELinuxOptions":null,"WindowsOptions":null,"RunAsUser":null,"RunAsGroup":null,"RunAsNonRoot":null,"ReadOnlyRootFilesystem":null,"AllowPrivilegeEscalation":false,"ProcMount":null,"SeccompProfile":null,"AppArmorProfile":null}: cannot set `allowPrivilegeEscalation` to false and `privileged` to true
+PRIVILEGED_EXIT_CODE=1
+===== TEST B: MISSING PRIVILEGE ESCALATION CONTROL =====
+Error from server (Forbidden): error when creating "/tmp/trustmesh-security-missing-escalation.json": admission webhook "validation.gatekeeper.sh" denied the request: [trustmesh-container-security] TrustMesh: container "nginx" must explicitly disable privilege escalation
+MISSING_ESCALATION_EXIT_CODE=1
+===== TEST C: COMPLIANT CONTAINER =====
+deployment.apps/trustmesh-security-compliant created (server dry run)
+COMPLIANT_EXIT_CODE=0

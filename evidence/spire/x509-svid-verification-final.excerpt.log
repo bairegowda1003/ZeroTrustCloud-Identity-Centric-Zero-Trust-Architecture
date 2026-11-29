@@ -1,0 +1,8 @@
+===== TRUSTMESH SPIFFE X.509-SVID VERIFICATION =====
+SPIFFE ID: spiffe://trustmesh.local/ns/trustmesh-spiffe-test/sa/trustmesh-identity-client
+Not Before: 2026-11-16T18:41:46Z
+Not After: 2026-11-16T22:41:56Z
+URI SANs:
+ - spiffe://trustmesh.local/ns/trustmesh-spiffe-test/sa/trustmesh-identity-client
+RESULT: PASS
+Verified workload SPIFFE identity, URI SAN and certificate validity
