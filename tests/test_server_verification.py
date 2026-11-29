@@ -2,13 +2,15 @@
 import copy
 import importlib.util
 import json
+import os
+import runpy
 from pathlib import Path
 import subprocess
 import unittest
 from unittest.mock import patch
 
 module = importlib.util.spec_from_file_location(
-    "staging", Path(__file__).resolve().parents[1] / "trustmesh-server-staging.py"
+    "staging", Path(__file__).resolve().parents[1] / "backend/server.py"
 )
 server = importlib.util.module_from_spec(module)
 module.loader.exec_module(server)
@@ -121,6 +123,26 @@ class VerificationTests(unittest.TestCase):
         if value is ABSENT:
             self.assertIn("--ignore-not-found", command)
         return subprocess.CompletedProcess(command, 0, stdout="" if value is ABSENT else json.dumps(value))
+
+    def test_cluster_unavailable_when_kubectl_is_missing_or_nodes_are_malformed(self):
+        context = server.CLUSTERS["gatekeeper"]
+        for source in (FileNotFoundError("kubectl"), {}, {"items": {}}, {"items": [None]}):
+            with self.subTest(source=source):
+                self.data["nodes"] = source
+                self.assertEqual(server.cluster_status("gatekeeper", context), {
+                    "name": "gatekeeper", "context": context, "connected": False,
+                    "nodes": [], "error": "Kubernetes status unavailable",
+                })
+
+    def test_bind_configuration(self):
+        for env, expected in [
+            ({}, ("127.0.0.1", 8766)),
+            ({"TRUSTMESH_BIND_HOST": "", "TRUSTMESH_BIND_PORT": ""}, ("127.0.0.1", 8766)),
+            ({"TRUSTMESH_BIND_HOST": "127.0.0.2", "TRUSTMESH_BIND_PORT": "8767"}, ("127.0.0.2", 8767)),
+        ]:
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True):
+                config = runpy.run_path(server.__file__)
+                self.assertEqual((config["HOST"], config["PORT"]), expected)
 
     def results(self):
         code, data = server.automated_verification()

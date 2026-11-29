@@ -57,3 +57,26 @@ test('finding drawer labels session-only behavior', () => {
   assert.ok(html.includes(notice));
   assert.match(html, /Session-only demonstration triage/);
 });
+
+test('finding copy reports success only after a write and selects the block on failure', async () => {
+  const { copyFindingBlock } = require('../src/components/FindingDetailDrawer.tsx');
+  for (const mode of ['success', 'denied', 'unavailable']) {
+    let written, selected, appliedRange;
+    const range = { selectNodeContents(node) { selected = node; } };
+    const clipboard = mode === 'unavailable' ? undefined : {
+      async writeText(text) {
+        if (mode === 'denied') throw new Error('Permission denied');
+        written = text;
+      },
+    };
+    const block = { textContent: 'example', ownerDocument: {
+      defaultView: { navigator: { clipboard } },
+      createRange: () => range,
+      getSelection: () => ({ removeAllRanges() {}, addRange(value) { appliedRange = value; } }),
+    } };
+    assert.equal(await copyFindingBlock(block), mode === 'success' ? 'Copied' : 'Copy manually');
+    assert.equal(written, mode === 'success' ? 'example' : undefined);
+    assert.equal(selected, mode === 'success' ? undefined : block);
+    assert.equal(appliedRange, mode === 'success' ? undefined : range);
+  }
+});

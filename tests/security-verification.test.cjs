@@ -432,7 +432,7 @@ test('11. Freshness evaluator tracks age, staleness, and future clock skew', () 
 });
 
 test('12. Existing endpoints and verification endpoint registered in backend staging file', () => {
-  const serverCode = fs.readFileSync(path.resolve(__dirname, '../trustmesh-server-staging.py'), 'utf8');
+  const serverCode = fs.readFileSync(path.resolve(__dirname, '../backend/server.py'), 'utf8');
   assert.ok(serverCode.includes('/api/cluster/status'));
   assert.ok(serverCode.includes('if self.path == "/api/identity/workloads":'));
   assert.ok(serverCode.includes('if self.path == "/api/policies/gatekeeper":'));
