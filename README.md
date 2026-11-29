@@ -1,267 +1,245 @@
-# ZeroTrustCloud: Implementing and Automating Identity-Centric Zero-Trust Architecture for Cloud-Native Environments
+﻿# ZeroTrustCloud
 
-**📋 Current Status: Phase 1 — Dashboard Foundation Successfully Implemented and Tested**
+**TrustMesh** · PRJ-34 · *Implementing and Automating Identity-Centric Zero-Trust Architecture for Cloud-Native Environments*
 
-Phase 1 establishes the TrustMesh Security Command Center dashboard, featuring the main application interface, an interactive security findings explorer, contextual threat information panels, and clear indicators showing the current status of integrations. As specified in `PROJECT_CORE.md`, demonstration findings use controlled fixtures rather than fabricated live cloud connections. The Trust Architecture page separately reads the local lab network and automated verification endpoints; AWS EKS and Azure AKS remain planned environments.
+Which workloads can reach a service, which identities do they use, and what evidence shows that a control took effect? TrustMesh brings those questions into one dashboard for two local Kubernetes research laboratories. It reads workload bindings, admission rules and transport policies, evaluates 15 posture checks, and preserves the experiments that tested enforcement.
 
-ZeroTrustCloud (proposed platform name: **TrustMesh**) is a final-year MCA cybersecurity project that aims to design, automate, and evaluate an **Identity-Centric Zero Trust Architecture (ZTA)** for containerized, multi-cloud Kubernetes environments, particularly AWS EKS and Azure AKS.
+![TrustMesh Command Center showing the two laboratories, their security controls and source freshness](docs/images/command-center.png)
 
----
+[Research objectives](#research-objectives) · [Architecture](#architecture) · [Workspaces](#workspaces) · [Getting started](#getting-started) · [API reference](#api-reference) · [Automated verification](#automated-verification) · [Experimental results](#experimental-results) · [Repository structure](#repository-structure) · [Testing](#testing) · [Limitations](#limitations) · [Documentation](#documentation) · [Academic context](#academic-context)
 
-## 1. Project Overview
+## Project overview
 
-Modern cloud-native applications operate through dynamic microservices, temporary containers, and distributed workloads across hybrid and multi-cloud infrastructures. Traditional perimeter-based security approaches, often referred to as the "castle-and-moat" model, are no longer sufficient because workloads, service accounts, and CI/CD pipelines communicate across changing network boundaries.
+ZeroTrustCloud, presented as **TrustMesh**, is an MCA cybersecurity project focused on identity-centric Zero Trust security for cloud-native workloads. The prototype brings workload identity, Kubernetes admission policies, service-to-service network controls and security evidence into one dashboard. Its current demonstrated environment consists of two local Kubernetes research laboratories; AWS EKS and Azure AKS remain future deployment targets.
 
-ZeroTrustCloud aims to integrate cryptographic workload identity verification, automated Policy-as-Code enforcement, mutual TLS (mTLS) through a service mesh, continuous runtime validation, and software supply-chain security into a unified and automated security framework. This approach focuses on verifying identities, enforcing access policies, and continuously evaluating trust before allowing access to cloud resources.
+## Problem statement
 
----
+Traditional perimeter-based security is not sufficient for dynamic Kubernetes environments. Pods are created and rescheduled, services communicate across changing network boundaries, and a workload's network location alone does not prove that it should be trusted. Weak workload identity, over-permissive access, unencrypted service communication, unsafe container images and configuration drift can create opportunities for unauthorized access and lateral movement.
 
-## 2. Problem Statement
+TrustMesh addresses these concerns by examining workload identity and access, admission-policy enforcement, service communication controls and the evidence collected from the running laboratories. The current prototype reports observed configuration and historical experiment results separately so that planned capabilities are not presented as completed live integrations.
 
-Perimeter firewalls alone cannot address the security gaps that modern cloud-native systems introduce:
+## Project objectives
 
-- **Perimeter Dissolution** — dynamic pod scheduling makes IP/port-based boundaries meaningless
-- **Identity Sprawl & Static Secrets** — long-lived tokens and hardcoded credentials end up exposed in repos or registries
-- **Over-Privileged Workloads** — loose default Kubernetes configs allow lateral movement after a container is compromised
-- **Unprotected East-West Traffic** — unencrypted service-to-service traffic is open to interception and tampering
-- **Supply-Chain Poisoning** — unsigned images and unvetted dependencies open the door to remote code execution
-- **Configuration Drift** — manual, out-of-band cluster changes slip past CI/CD security checks
+- **Workload identity:** inspect Kubernetes ServiceAccount bindings and SPIRE workload registration evidence.
+- **Policy enforcement:** evaluate OPA Gatekeeper constraints and inspect admission-webhook status.
+- **Service communication security:** examine Calico ingress controls and Istio mutual TLS configuration for selected workloads.
+- **Continuous verification:** expose timestamped, evidence-backed checks through read-only API endpoints.
+- **Supply-chain evidence:** inspect saved Trivy and Cosign artifacts while clearly identifying the limits of historical records.
+- **Security visibility:** bring the observations, findings and experiment evidence together in the TrustMesh dashboard.
+- **Experimental evaluation:** document controlled admission, connectivity, transport and identity tests, including anomalies and limitations.
 
----
 
-## 3. Project Objectives
+## Research objectives
 
-- **Identity-Centric Workload Security** — secretless, cryptographic workload attestation using SPIFFE/SPIRE and cloud OIDC federation (AWS IRSA / Azure Workload Identity)
-- **Automated Policy-as-Code** — declarative policy enforcement across clusters via OPA Gatekeeper admission controllers
-- **Zero Implicit Network Trust** — strict mTLS and Layer-7 authorization across microservices using Istio Service Mesh
-- **Continuous Runtime Verification** — ongoing checks on container integrity, drift detection, and dynamic trust scoring
-- **Software Supply Chain Defense** — automated vulnerability scanning (Trivy), SBOM generation (Syft), and image signing (Cosign/Sigstore) built into the CI/CD pipeline
-- **Centralized Security Observability** — authentication logs, authorization denials, and admission rejections routed into Prometheus/Loki and a posture dashboard
-- **Empirical Benchmarking** — measuring defensive effectiveness, latency overhead, and compute cost through controlled red-team test scenarios
+A network perimeter says little about the identity of a newly scheduled Pod, the policy that admitted its Deployment or the credentials a client presents to a service. TrustMesh investigates these questions at three points in a workload's lifecycle: admission, service communication and observation after deployment.
 
----
+| Research area | Implemented capability and scope |
+|---|---|
+| Perimeterless security | Calico isolates ingress to a selected server. Istio requires mTLS for that workload. Controlled clients exercised both layers. |
+| Workload identity and access | Dedicated Kubernetes ServiceAccounts bind Pods to roles. SPIRE registers a verifier workload, and historical X.509 SVID records identify its SPIFFE URI. |
+| Policy-as-code | Three OPA Gatekeeper constraints check dedicated accounts, container security and workload hardening on selected Deployments. Server-side dry runs exercised the admission webhook. |
+| Software supply-chain integrity | Partial. Two saved Trivy reports and a Cosign record support inspection and digest comparison. Live scanning and signature admission remain outside the prototype. |
+| Automated verification and visibility | Five read-only API routes expose current lab observations, including 15 configuration and readiness checks. The dashboard displays source, status and collection time. |
 
-## 4. Proposed Architecture Blueprint
+## Architecture
 
-```
-                  ┌─────────────────────────────────────────┐
-                  │        Users / Developers / CI/CD       │
-                  └────────────────────┬────────────────────┘
-                                       │
-                                       ▼
-                  ┌─────────────────────────────────────────┐
-                  │         Identity & Access Layer         │
-                  │      OIDC / Cloud IAM / SPIFFE SVID     │
-                  └────────────────────┬────────────────────┘
-                                       │
-                                       ▼
-                  ┌─────────────────────────────────────────┐
-                  │          Policy-as-Code Engine          │
-                  │       OPA Gatekeeper / Rego Rules       │
-                  └────────────────────┬────────────────────┘
-                                       │
-                                       ▼
-             ┌──────────────────────────────────────────────────┐
-             │               Kubernetes / Multi-Cloud           │
-             │                      (EKS / AKS)                 │
-             │                                                  │
-             │   ┌──────────────┐            ┌──────────────┐   │
-             │   │  Service A   │───────────▶│  Service B   │   │
-             │   │(Envoy Sidecar)  STRICT mTLS(Envoy Sidecar)│   │
-             │   └──────────────┘            └──────────────┘   │
-             │                                                  │
-             │       Istio Service Mesh / Layer-7 AuthZ         │
-             └─────────────────────────┬────────────────────────┘
-                                       │
-                                       ▼
-                  ┌─────────────────────────────────────────┐
-                  │      Continuous Verification Engine     │
-                  │   Dynamic Trust Score / Drift Detection │
-                  └────────────────────┬────────────────────┘
-                                       │
-                                       ▼
-                  ┌─────────────────────────────────────────┐
-                  │         Observability & Auditing        │
-                  │  Prometheus / Loki / Posture Dashboard  │
-                  └─────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    subgraph front[Frontend host - Windows in the split setup]
+        browser[Browser] --> ui[React and TypeScript frontend]
+        ui --> proxy[Vite API proxy]
+        artifacts[Saved Trivy and Cosign JSON] --> ui
+    end
+    subgraph lab[Laboratory host - Linux VM in the split setup]
+        api[Python read-only API] --> kubectl[kubectl get]
+        kubectl --> policy["kind-trustmesh-lab: Gatekeeper"]
+        kubectl --> network["kind-trustmesh-network-lab: Calico, Istio and SPIRE"]
+    end
+    proxy --> api
+    records[Historical experiments and API snapshot] --> review[Offline evidence review]
 ```
 
----
+The API explicitly selects each Kind context. Gatekeeper handles admission in the policy lab. In the network lab, Calico evaluates ingress selectors, Istio supplies mesh certificates through its own CA, and SPIRE supplies the verifier's workload identity through the Workload API. The frontend reads their state through the proxy. Both frontend and API can also run on one host. [Architecture and request lifecycle](docs/architecture.md)
 
-## 5. Core System Modules & Phase 1 Status
+| Purpose | Technology |
+|---|---|
+| Dashboard and development proxy | React 18, TypeScript, Lucide React, Vite |
+| Observation | Python 3 standard library, kubectl, Kubernetes API |
+| Laboratories and controls | Kind, Kubernetes ServiceAccounts, OPA Gatekeeper, Calico, Istio, SPIRE |
+| Historical artifacts | SPIFFE X.509 verifier in Go, Trivy JSON reports, Cosign signature record |
 
-- **Command Center Dashboard** [Implemented — Phase 1] — application shell, navigation system, dynamic posture metrics, interactive findings explorer with multi-column sorting, free-text search and multi-factor filtering, slide-over threat context drawer with attack paths and Rego remediation, and honest integration state indicators
-- **Identity Engine** [Planned — Phase 4] — cryptographic workload identity attestation via SPIRE and secretless cloud OIDC federation
-- **Policy Engine** [Planned — Phase 4] — declarative Policy-as-Code admission webhooks using OPA Gatekeeper and Rego
-- **Service Trust Engine** [Planned — Phase 4] — Istio Service Mesh enforcing strict mTLS and Layer-7 authorization
-- **Continuous Verification Engine** [Planned — Phase 5] — runtime daemon tracking configuration drift and dynamic trust scores
-- **Pipeline Security Engine** [Planned — Phase 5] — secretless GitHub Actions runners, Trivy scanning, and Cosign image signing at admission
-- **Observability & Compliance Engine** [Planned — Phase 6] — centralized audit telemetry, policy violations, and security health metrics
+## Workspaces
 
-### 5.1 Phase 1 Local Execution & Verification
+The Command Center preview above shows the relationships between the labs and their controls. Source details expose collection time and freshness. The Findings Explorer uses demonstration records with session-local triage. All screenshots capture the application as it appeared in November 2026.
 
-The Phase 1 dashboard is built with React 18, TypeScript, and Vite, using a custom high-density dark-navy enterprise security design system.
+| Security Verification | Identity & Access |
+|---|---|
+| ![Verification grid with checks grouped by control](docs/images/security-verification.png) | ![Workload Identity view with Pods grouped by ServiceAccount](docs/images/identity.png) |
+| Select a check to inspect its source, observed time, reason and evidence. | Inspect Pod bindings, SPIRE controller readiness and verifier registration. |
 
-```bash
-# 1. Install dependencies
-npm install
+| Policies & Workloads | Trust Architecture |
+|---|---|
+| ![Policy Enforcement Studio showing admission constraints](docs/images/policies.png) | ![Workload boundary with Calico ingress and Istio mTLS](docs/images/trust-architecture.png) |
+| Inspect each constraint's action, match scope and reported webhook state. | Follow the selected server, authorized client labels, allowed port and sidecar posture. |
 
-# 2. Build for production (typecheck & bundle)
-npm run build
+<details>
+<summary>Supply Chain Integrity and Integrations (Environment Hub)</summary>
 
-# 3. Launch local preview server (port 3000)
-npm run preview
-# OR start the Vite development server
+| Supply Chain Integrity | Integrations |
+|---|---|
+| ![Supply Chain Integrity showing the vulnerable image record](docs/images/supply-chain.png) | ![Environment Hub showing both local Kind contexts](docs/images/environment-hub.png) |
+| Explore the saved artifacts, image names and digests. The pipeline walkthrough is a teaching example. | Check reachability and node readiness. The Environment Hub also identifies future cloud integrations. |
+
+</details>
+
+## Getting started
+
+### Frontend only
+
+Install Node.js 22 and npm. From a shell with Git available:
+
+```sh
+git clone https://github.com/HithaishiSP2004/ZeroTrustCloud-A-Zero-Trust-Architecture-Framework.git
+cd ZeroTrustCloud-A-Zero-Trust-Architecture-Framework
+npm ci
 npm run dev
 ```
 
-**Verified Phase 1 Capabilities:**
+Open the address Vite prints (default port `3000`) and enter TrustMesh. All seven workspaces support navigation. Demo findings and saved supply-chain records work locally. Live panels report unavailable sources until the backend can read the labs. On Windows, use `npm.cmd` if PowerShell restricts the `npm` script.
 
-- **Honest Data Tagging** — prominent `[SIMULATED TESTBED]` indicator on every screen; no fabricated live cloud connections
-- **Security Command Center** — 2.5D isometric telemetry space tracking evaluated workloads, active breaches, severity distribution chips, and a floating top-priority incident card with 1-click inspection
-- **Progressive Disclosure Architecture** — dedicated Findings Explorer with live free-text search (CVE, title, pod name, namespace), multi-factor dropdown filters (Severity, Architecture Pillar, Status), and multi-column sorting
-- **Threat Lineage Drawer** — slide-over detail drawer with threat impact analysis, 4-step attack path graphs, CIS/NIST remediation guidance, and syntax-highlighted Rego constraint snippets
-- **Session Triage Updates** — local triage toggling (New, In Progress, Resolved) that updates table badges and metric counters instantly
-- **Planned Integrations Modal** — connector inspection dialog showing planned status for AWS EKS, Azure AKS, Istio, OPA Gatekeeper, SPIRE, and Cosign
-- **Module Shell Navigation** — clean routes for upcoming engines with architectural blueprints and return buttons
-- **Opening Experience and Rehearsal** — a fresh tab can display the *Beyond Implicit Trust* opening experience. Select **Enter TrustMesh** to open the Command Center using the saved workspace theme. The entry choice lasts for the tab session; the opening can be replayed from **Settings > Motion > Replay opening experience**. Reduced-motion preferences use a static frame, and the footage is conceptual artwork.
-- **Trust Architecture Evidence** — the Trust Architecture page displays Calico ingress selectors, Istio PeerAuthentication settings, and Kubernetes-reported Pod sidecars. It reads `/api/security/network` and `/api/security/verification` through the configured Vite proxy. Selecting a workload or security layer opens its source details, while **Security evidence** shows the underlying configuration and check results. Failed refreshes retain observations with a last-known label; the diagram represents policy relationships, not measured network traffic.
-- **Supply Chain Evidence Inspection** — saved Trivy and Cosign files can be inspected in the artifact chamber and evidence ledger. Digest comparisons describe recorded strings only; execution provenance and cryptographic verification are not confirmed by those comparisons. The pipeline walkthrough is presented as a teaching example.
-- **Local Environment Hub** — the Integrations view reports the two local Kubernetes contexts observed through the read-only `/api/cluster/status` endpoint, including reachability, node readiness, and snapshot collection time. Failed refreshes retain the previous evidence with a last-known label. Amazon EKS and Azure AKS are shown as disconnected future environments.
-- **Workspace Preferences** — Settings provides a right-docked desktop panel or mobile bottom sheet. Theme previews apply immediately and use the saved appearance. Desktop navigation preferences share the same pin state as the navigation rail, and the motion section reports the operating system preference.
-- **Command Bridge and Responsive Navigation** — the Core emblem returns to the Command Center. The Local Kubernetes disclosure shows the cluster-status observation, its collection time when available, and the two fixed context names. Keyboard focus or hover expands the navigation rail; Escape dismisses temporary expansion while preserving focus. Pinning reserves workspace width on larger screens, while smaller screens use an overlay that closes on selection, Escape, or an outside press. The shell reveal runs once per document and follows the system motion preference.
-- **Automated Dashboard Regression Checks** — run `node --test tests/*.test.cjs` for dashboard regression tests. With the app preview, configured read-only lab API, and a dedicated Chrome debugging session running, `node tests/shell-browser.mjs <site-url> <chrome-debug-url> [screenshot-directory]` exercises the shell across six viewport sizes in both themes.
+### Connect existing laboratories on the same machine
 
----
+The API host needs Python 3, `kubectl` on PATH and a readable kubeconfig with GET/list access to the lab resources. The expected Gatekeeper, Calico, Istio, SPIRE and integration workloads must already exist. Starting the dashboard does not create them. Check the two fixed contexts in a second terminal:
 
-## 6. Proposed Technology Stack
+```sh
+kubectl --context kind-trustmesh-lab get nodes
+kubectl --context kind-trustmesh-network-lab get nodes
+```
 
-| Category | Tools |
+From the repository root on Linux run `python3 backend/server.py`. On Windows run `python backend/server.py`. Leave Vite running in the first terminal. The default proxy and listener both use loopback.
+
+### Windows frontend and Linux VM backend
+
+On Linux, replace the example address `192.0.2.10` with the VM's actual private interface address. Run from the repository root:
+
+```sh
+TRUSTMESH_BIND_HOST=192.0.2.10 python3 backend/server.py
+```
+
+On Windows, use the same reachable VM address and start Vite from PowerShell:
+
+```powershell
+$env:TRUSTMESH_API_TARGET = 'http://192.0.2.10:8766'
+npm.cmd run dev
+```
+
+| Variable | Process | Default |
+|---|---|---|
+| `TRUSTMESH_BIND_HOST` | Python listener address | `127.0.0.1` |
+| `TRUSTMESH_BIND_PORT` | Python listener port | `8766` |
+| `TRUSTMESH_API_TARGET` | Vite proxy upstream | `http://127.0.0.1:8766` |
+
+The API serves unauthenticated HTTP. Keep a split-host listener on a trusted private network. For required permissions, installation order and missing original installation inputs, see the [setup guide](docs/setup.md) and [laboratory inventory](k8s/labs/README.md).
+
+### Build and preview
+
+```sh
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173
+```
+
+Open `http://127.0.0.1:4173`. Preview supports the configured API proxy. Serving `dist/` with a separate static server requires a same-origin `/api` reverse proxy for connected operation.
+
+## API reference
+
+| GET endpoint | Observation |
 |---|---|
-| Cloud Infrastructure | Amazon Web Services (AWS EKS), Microsoft Azure (Azure AKS) |
-| Container Orchestration | Kubernetes (v1.28+) |
-| Workload Identity | SPIFFE / SPIRE, OpenID Connect (OIDC), AWS IRSA, Azure Workload Identity |
-| Policy-as-Code | Open Policy Agent (OPA) Gatekeeper, Rego |
-| Service Mesh | Istio, Envoy Proxy (STRICT mTLS) |
-| Supply Chain Security | Cosign / Sigstore, Syft (SBOM), Trivy (vulnerability scanning) |
-| CI/CD Automation | GitHub Actions (OIDC Federated, Secretless) |
-| Observability & Logging | Prometheus, Grafana, Grafana Loki, OpenTelemetry Collector |
-| Dashboard Frontend | React 18, TypeScript, Vite |
+| `/api/cluster/status` | Context reachability, node readiness and integration Pod summary |
+| `/api/identity/workloads` | Pods, ServiceAccounts, SPIRE controllers and ClusterSPIFFEID registration |
+| `/api/policies/gatekeeper` | Constraint inventory, scope, actions and webhook status |
+| `/api/security/network` | NetworkPolicies, PeerAuthentication, workloads and sidecar status |
+| `/api/security/verification` | Timestamped evaluation of 15 conditions with reasons and evidence |
 
----
+Each route collects observations through read-only Kubernetes requests. Refreshing a workspace does not submit a workload, alter a policy or generate test traffic.
 
-## 7. Research & Methodology
+## Automated verification
 
-Research has been carried out across two review cycles, followed by the Week 4 methodology blueprint:
+**PASS** means the observed fields met the check's condition. **FAIL** means the collector found a contradiction or confirmed a required object was absent. **UNKNOWN** means the evidence was insufficient, for example because a read failed or a required status field was missing.
 
-- **Week 1 Review (10 papers individually / 30 as a team)** — workload identity federation, OIDC token binding, mTLS performance, and software supply-chain integrity
-- **Week 3 Review (10 more papers individually / 30 more as a team)** — secretless inter-application identities, service-mesh control plane verification, Intel SGX enclaves, Kubernetes network misconfigurations, and dynamic risk-based access control (DR-TBAC), bringing the combined total to **60 research papers reviewed** across the team
-- **Week 4 Blueprint** — methodology formalization, STRIDE threat modeling, telemetry schema definition, and the controlled experimental matrix
-- **Current (Phase 1)** — TrustMesh dashboard foundation built and verified using controlled demonstration fixtures
+| Checks | Conditions evaluated |
+|---|---|
+| 1–2 · Kubernetes | Node readiness in the policy context and independently in the network context |
+| 3–6 · Gatekeeper | Expected constraints present, deny actions, Deployment scope, reported webhook enforcement |
+| 7–8 · Calico | Default-deny ingress for the selected server, precise authorized-client allowance on TCP 8080 |
+| 9–11 · Istio | Control-plane readiness, workload-specific STRICT policy, expected sidecar presence and readiness |
+| 12–13 · SPIRE | Server/agent/CSI readiness, verifier registration selectors and registration statistics |
+| 14–15 · Workloads | Dedicated accounts present, expected Pod lifecycle and ServiceAccount bindings |
 
-Individual literature review documentation is maintained under the `Research Papers Review/` folder, and project planning/progress reports under `Plannings/`, with progress tracked through TrackEdge.
+Use these checks to answer what was configured at collection time. Use the admission, connectivity and verifier transcripts below for observed enforcement outcomes. [Check IDs and decision rules](docs/verification.md)
 
----
+## Experimental results
 
-## 8. Experimental Evaluation Strategy (Planned)
+| Historical experiment | Recorded outcome |
+|---|---|
+| Gatekeeper admission | Dedicated-account, container-security and hardening violations triggered webhook denials. Compliant server-side dry runs were admitted. Kubernetes itself rejected the first contradictory privileged fixture before admission policy could be evaluated. A corrected fixture then triggered Gatekeeper. |
+| Calico ingress | Both clients connected at baseline. Both timed out under default deny. With selective allowance, the authorized client connected and the unauthorized client timed out. |
+| Istio transport | The mesh client connected to the selected STRICT server. The plaintext client received a reset. The integrated plaintext control later succeeded under PERMISSIVE and failed again after STRICT was restored. |
+| SPIFFE identity | Standalone and integrated verifiers reported the expected SPIFFE URI and URI SAN within their recorded X.509 SVID validity windows on November 16 and 17. Those certificates have expired. |
+| Integrated controls | In the final record the authorized client succeeded, the unauthorized client timed out, plaintext reset and the verifier succeeded. An earlier STRICT run allowed the unauthorized client. Another diagnostic returned HTTP 503 on the authorized direct-Pod path. The causes remain unresolved. |
+| Supply chain | The vulnerable report identifies `trustmesh/mysql-proxy:cache` and CVE-2024-21508 in mysql2 3.9.2. The separate v1.2 order-api report lists zero package-lock vulnerabilities. Its digest matches the saved Cosign record. The reports describe different images. |
+| Automated posture | At `2026-11-24T11:12:39.047710+00:00` the saved API response recorded 15 PASS results. It documents readiness and configuration at that instant. |
 
-Validation will compare two environments:
+The evidence inventory links the original public records, explains excerpt boundaries and lists SHA-256 hashes. [Experiments, timestamps and provenance](evidence/README.md)
 
-- **Baseline Cloud-Native Environment (No Zero-Trust Controls):** flat CNI networking, default service accounts, static secrets, unsigned images
-- **Hardened ZeroTrustCloud Environment (With TrustMesh Controls):** STRICT mTLS, default-deny NetworkPolicies, SPIRE attestation, OPA Gatekeeper rules, mandatory Cosign image signing
+## Repository structure
 
-**Planned Test Scenarios (EXP-01 to EXP-08):**
-
-1. Authorized communication over strict mTLS
-2. Unauthenticated pod access blocking
-3. Unauthorized Layer-7 service call rejection
-4. Privilege escalation manifest blocking
-5. Untrusted / unsigned container image rejection
-6. Out-of-band configuration drift detection
-7. Vulnerable dependency pod quarantine
-8. Synthetic workload load stress benchmarking
-
----
-
-## 9. Repository Structure
-
-```
-ZeroTrustCloud-Identity-Centric-Zero-Trust-Architecture/
-│
-├── README.md                                          [Project overview, status, and roadmap]
-├── PROJECT_CORE.md                                    [TrustMesh Core Constitution & Scope Boundary]
-├── AGENTS.md                                          [Instructions & rules for coding agents]
-├── index.html, vite.config.ts, tsconfig.json          [Frontend application configuration]
-├── package.json, package-lock.json                    [Dashboard dependencies & scripts]
-│
-├── src/                                               [TrustMesh Phase 1 Dashboard Application]
-│   ├── components/                                    [Header, Sidebar, CommandCenter, FindingsTable, Drawers]
-│   ├── data/                                          [Controlled demonstration security findings & provider data]
-│   ├── styles/                                        [Custom enterprise design token CSS]
-│   ├── types/                                         [Domain TypeScript interfaces]
-│   ├── App.tsx                                        [Application shell coordinator]
-│   └── main.tsx                                       [React DOM entrypoint]
-│
-├── Plannings/                                         [Project work plans & methodology]
-│   ├── Work_Plan_and_Project_Progress_Report_ZeroTrustCloud.pdf
-│   └── ZeroTrustCloud_Methodology_Data_Collection_Experimental_Plan.pdf
-│
-├── Original Research Papers/                          [Raw source papers collected by each member]
-│   ├── Baire Gowda_Research papers/
-│   │   ├── part 1/                                    [Week 1 — 10 papers]
-│   │   └── part 2/                                    [Week 3 — 10 papers]
-│   │
-│   ├── Hithaishi S P/
-│   │   ├── part 1/
-│   │   └── part 2/
-│   │
-│   └── SANJAY RESEARCH PAPERS/
-│       ├── part 1/
-│       └── part 2/
-│
-└── Research Papers Review/                            [Literature survey reports]
-    ├── part 1/                                        [Week 1 literature review writeups]
-    └── part 2/                                        [Week 3 literature review writeups]
+```text
+backend/server.py       Read-only observation API and verification logic
+docs/                   Technical guides and application screenshots
+evidence/               Admission, ingress, transport, identity and verification records
+k8s/labs/               Reconciled policy and network/identity laboratory inputs
+k8s/policies/tests/     Historical policy fixtures and runner referenced by the UI
+k8s/supply-chain/       Saved Trivy and Cosign artifacts imported by the dashboard
+public/                 Runtime brand, cloud and launch assets
+src/                    React workspaces, data clients, types and styles
+tests/                  Node/Python regressions and optional browser harnesses
+package-lock.json       Locked npm dependency tree
+vite.config.ts          Frontend build and API proxy configuration
 ```
 
-### Planned Future Directory Structure (To Be Created During Implementation)
+## Testing
 
-```
-├── identity-engine/          [Planned — Phase 4: SPIRE attestation & OIDC federation manifests]
-├── policy-engine/            [Planned — Phase 4: OPA Gatekeeper constraints & Rego policies]
-├── service-mesh/             [Planned — Phase 4: Istio STRICT mTLS & Layer-7 AuthZ policies]
-├── continuous-verification/  [Planned — Phase 5: Runtime verification & drift detectors]
-├── supply-chain-security/    [Planned — Phase 5: Cosign signature webhooks & SBOM generators]
-├── observability/            [Planned — Phase 6: Prometheus telemetry configs & Grafana dashboards]
-│
-├── infrastructure/           [Planned — Phase 3: Cluster provisioning automation]
-│   ├── kubernetes/           [Planned — Base Helm charts & microservice testbed]
-│   ├── aws/                  [Planned — AWS EKS Terraform & IRSA IAM roles]
-│   └── azure/                [Planned — Azure AKS Terraform & Workload Identity]
-│
-└── experiments/              [Planned — Phase 5: Empirical evaluation]
-    ├── scenarios/            [Planned — Attack simulation scripts EXP-01 to EXP-08]
-    ├── datasets/             [Planned — Raw collected CSV telemetry]
-    └── results/              [Planned — Comparative performance charts & logs]
+```sh
+npm run build
+node --test "tests/*.test.cjs"
+python -B -m unittest discover -s tests
+git diff --check
 ```
 
----
+Release validation on November 29, 2026 passed the production build, all 90 Node tests and all 22 Python tests in an isolated copy installed with `npm ci`. On Linux use `python3` where required. These suites exercise software behavior with fixtures, including observation sharing, proxy handling, response interpretation and verification decisions. For enforcement results use the dated experiment records.
 
-## 10. Project Team Members
+## Limitations
 
-- **Baire Gowda** — [@bairegowda1003](https://github.com/bairegowda1003)
-- **Sanjay** — [@sanju722002](https://github.com/sanju722002)
-- **Hithaishi S P** — [@HithaishiSP2004](https://github.com/HithaishiSP2004) 
+TrustMesh observes two local Kind labs. Multi-cloud deployment, production authentication and a comprehensive security-overhead benchmark remain outside the demonstrated scope. STRICT mTLS selects the integration server. SPIRE registration alone cannot establish current SVID validity. Supply-chain evidence is historical and a complete live CI/CD enforcement pipeline remains unimplemented.
 
-**Academic Program:** Master of Computer Applications (MCA) — Final Year, Semester III
-**Department:** Department of Computer Applications
-**Academic Year:** 2025 – 2026
-**Project Period:** September 4, 2026 – November 27, 2026
+Original Kind inputs, installation overrides and the verifier image recipe are incomplete. Fresh-cluster reproduction remains untested. Aggressive navigation previously produced HTTP 503 responses on the network and verification routes. Check collection timestamps when a workspace retains an earlier observation. [Detailed limitations](docs/limitations.md)
 
----
+## Documentation
 
-## 11. Next Phase Roadmap
+| Guide | Use it to |
+|---|---|
+| [Architecture](docs/architecture.md) | Trace a refresh from the browser to the selected context |
+| [Setup](docs/setup.md) | Configure the proxy, permissions and listener |
+| [Verification](docs/verification.md) | Interpret each check and its evidence |
+| [Laboratory configurations](k8s/labs/README.md) | Inspect provenance, installation dependencies and reproduction gaps |
+| [Historical evidence](evidence/README.md) | Inspect experiment transcripts, anomalies and artifact hashes |
+| [Limitations](docs/limitations.md) | Understand the boundaries of the results |
+| [Academic demonstration](docs/demo-guide.md) | Walk through the seven workspaces and explain the evidence |
 
-- **Weeks 5–7:** Multi-cloud cluster provisioning (AWS EKS & Azure AKS), baseline workload characterization, and Zero-Trust control implementation (SPIRE, OPA, Istio)
-- **Weeks 8–9:** Controlled attack simulations (EXP-01 to EXP-08) and empirical telemetry data collection into normalized CSV datasets
-- **Weeks 10–12:** Comparative statistical analysis, performance graphing, and final dissertation authoring
+## Academic context
+
+PRJ-34 · Master of Computer Applications, final year, semester III · Department of SOE · Academic year 2025/2026.
+
+**Contributors:** [Hithaishi S P](https://github.com/HithaishiSP2004) (project lead), [Baire Gowda](https://github.com/bairegowda1003) and [Sanjay](https://github.com/sanju722002).
+
+**Licensing:** This repository currently contains no project software license.

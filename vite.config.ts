@@ -14,8 +14,18 @@ export default defineConfig({
     open: false,
     proxy: {
       '/api': {
-        target: 'http://192.168.33.128:8766',
+        target: process.env.TRUSTMESH_API_TARGET || 'http://127.0.0.1:8766',
         changeOrigin: true,
+        configure(proxy) {
+          proxy.on('proxyReq', (upstream, _request, response) => {
+            // A complete GET can lose its downstream while waiting for headers or a body.
+            const closeUpstream = () => {
+              if (!response.writableFinished) upstream.destroy();
+            };
+            if (response.destroyed) closeUpstream();
+            else response.once('close', closeUpstream);
+          });
+        },
       },
     },
     watch: {

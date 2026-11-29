@@ -47,3 +47,36 @@ PHASE_*_PLAN.md
 PHASE_*_IMPLEMENTATION.md
 PHASE_*_VERIFICATION.md
 ZeroTrustCloud_TrustMesh_Master_Blueprint.*
+
+# Local operator configuration and private working files
+__pycache__/
+*.py[cod]
+.env.*
+!.env.example
+backend/server.py.bak*
+/.local/backend-backups/
+/.local/diagnostics/
+/.local/browser-output/
+/.local/evidence-exports/
+/.local/engineering-notes/
+/.local/credentials/
+cosign.key
+kubeconfig.local
+.kube/config
+
+# Private research, working notes, and superseded release inputs
+/.local/
+/Plannings/
+/Research Papers Review/
+/docs/weekly-reports/
+/docs/environment-hub/
+/docs/launch/
+/AGENTS.md
+/PROJECT_CORE.md
+/PHASE_*.md
+/FINAL_PROJECT_AUDIT.md
+/TRUSTMESH_*_AUDIT.md
+/TRUSTMESH_UI_UX_TRANSFORMATION.md
+/command-center-redesgin.md
+/trustmesh-server-*-candidate.py
+/trustmesh-server-staging.py
