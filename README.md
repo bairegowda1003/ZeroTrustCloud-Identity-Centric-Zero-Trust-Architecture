@@ -240,6 +240,6 @@ Original Kind inputs, installation overrides and the verifier image recipe are i
 
 PRJ-34 · Master of Computer Applications, final year, semester III · Department of SOE · Academic year 2025/2026.
 
-**Contributors:** [Hithaishi S P](https://github.com/HithaishiSP2004) (project lead), [Baire Gowda](https://github.com/bairegowda1003) and [Sanjay](https://github.com/sanju722002).
+**Contributors:** [Baire Gowda](https://github.com/bairegowda1003) , [Hithaishi S P](https://github.com/HithaishiSP2004) and [Sanjay](https://github.com/sanju722002).
 
 **Licensing:** This repository currently contains no project software license.
