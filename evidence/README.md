@@ -1,5 +1,7 @@
 # TrustMesh historical security evidence
 
+The [dashboard performance extract](dashboard-performance.json) records the separate 17 December 2026 browser runs. See [measurement methods and evidence boundaries](../docs/performance.md) for the workload diagnostic and the scope of the dashboard results. The enforcement records below retain their original experimental scope.
+
 ## Experimental results
 
 Exit codes below come from the saved client or admission transcripts. All admission successes used server-side dry run. The two Kind contexts and the workload selectors are documented in the [laboratory configuration inventory](../k8s/labs/README.md).

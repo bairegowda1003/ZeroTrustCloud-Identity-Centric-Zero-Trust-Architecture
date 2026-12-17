@@ -1,0 +1,47 @@
+[
+  {
+    "startedUtc": "2026-12-17T09:28:10.753Z",
+    "sessions": 1,
+    "peakOutstanding": 5,
+    "responses": 12,
+    "usable": 12,
+    "apiFailures": 0,
+    "visits": 7,
+    "successfulVisits": 7,
+    "readinessMs": [
+      3276.9
+    ],
+    "rawSha256": "f9314165cebed05a49626f6d4a8a92afc891c2f37936a071c798855b9fa2e292"
+  },
+  {
+    "startedUtc": "2026-12-17T09:33:24.365Z",
+    "sessions": 2,
+    "peakOutstanding": 10,
+    "responses": 24,
+    "usable": 24,
+    "apiFailures": 0,
+    "visits": 14,
+    "successfulVisits": 14,
+    "readinessMs": [
+      3637.3,
+      3628.8
+    ],
+    "rawSha256": "bff5bd477aaedb1877f7a09f7f3a4eae7d9f4c6690da27974b1a5c19d8e754b7"
+  },
+  {
+    "startedUtc": "2026-12-17T09:38:44.583Z",
+    "sessions": 3,
+    "peakOutstanding": 15,
+    "responses": 36,
+    "usable": 36,
+    "apiFailures": 0,
+    "visits": 21,
+    "successfulVisits": 21,
+    "readinessMs": [
+      4300.5,
+      4297.5,
+      4299.5
+    ],
+    "rawSha256": "921e42f61a25208826836382b6b59a67807abfced2c27949e949fff1e9d148b5"
+  }
+]
