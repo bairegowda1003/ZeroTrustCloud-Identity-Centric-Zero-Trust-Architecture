@@ -6,7 +6,7 @@ Which workloads can reach a service, which identities do they use, and what evid
 
 ![TrustMesh Command Center showing the two laboratories, their security controls and source freshness](docs/images/command-center.png)
 
-[Research objectives](#research-objectives) · [Architecture](#architecture) · [Workspaces](#workspaces) · [Getting started](#getting-started) · [API reference](#api-reference) · [Automated verification](#automated-verification) · [Experimental results](#experimental-results) · [Repository structure](#repository-structure) · [Testing](#testing) · [Limitations](#limitations) · [Documentation](#documentation) · [Academic context](#academic-context)
+[Research objectives](#research-objectives) · [Architecture](#architecture) · [Workspaces](#workspaces) · [Getting started](#getting-started) · [API reference](#api-reference) · [Automated verification](#automated-verification) · [Experimental results](#experimental-results) · [Performance and resilience](#performance-and-resilience) · [Repository structure](#repository-structure) · [Testing](#testing) · [Limitations](#limitations) · [Documentation](#documentation) · [Academic context](#academic-context)
 
 ## Project overview
 
@@ -88,7 +88,7 @@ The Command Center preview above shows the relationships between the labs and th
 | Supply Chain Integrity | Integrations |
 |---|---|
 | ![Supply Chain Integrity showing the vulnerable image record](docs/images/supply-chain.png) | ![Environment Hub showing both local Kind contexts](docs/images/environment-hub.png) |
-| Explore the saved artifacts, image names and digests. The pipeline walkthrough is a teaching example. | Check reachability and node readiness. The Environment Hub also identifies future cloud integrations. |
+| Explore the saved artifacts, image names and digests. The pipeline walkthrough is a teaching example. | Check reachability and node readiness, review historical dashboard performance and identify future cloud integrations. |
 
 </details>
 
@@ -191,6 +191,16 @@ Use these checks to answer what was configured at collection time. Use the admis
 
 The evidence inventory links the original public records, explains excerpt boundaries and lists SHA-256 hashes. [Experiments, timestamps and provenance](evidence/README.md)
 
+## Performance and resilience
+
+**Environment Hub → Performance & Resilience** shows measurements from 17 December 2026. Each isolated Chrome session visited all seven workspaces once. Mean time from navigation to the Command Center reporting all five sources was **3.277 s**, **3.633 s** and **4.299 s** with one, two and three sessions respectively.
+
+Across those runs, **72/72 dashboard API responses were usable**, **42/42 workspace visits succeeded** and **zero dashboard API failures** were observed. The three-session run peaked at **15 outstanding API requests**. Three was the highest session count tested. Maximum capacity remains unknown.
+
+The authorized workload client received HTTP 200 from the protected NGINX Service. Client termination errors interrupted the resilience assessment, leaving workload performance under increasing traffic unmeasured.
+
+[Methodology and limitations](docs/performance.md) · [Dashboard measurements and raw SHA-256 hashes](evidence/dashboard-performance.json)
+
 ## Repository structure
 
 ```text
@@ -231,6 +241,7 @@ Original Kind inputs, installation overrides and the verifier image recipe are i
 | [Architecture](docs/architecture.md) | Trace a refresh from the browser to the selected context |
 | [Setup](docs/setup.md) | Configure the proxy, permissions and listener |
 | [Verification](docs/verification.md) | Interpret each check and its evidence |
+| [Performance and resilience](docs/performance.md) | Review dashboard timings, evidence hashes and the incomplete workload assessment |
 | [Laboratory configurations](k8s/labs/README.md) | Inspect provenance, installation dependencies and reproduction gaps |
 | [Historical evidence](evidence/README.md) | Inspect experiment transcripts, anomalies and artifact hashes |
 | [Limitations](docs/limitations.md) | Understand the boundaries of the results |
@@ -240,6 +251,6 @@ Original Kind inputs, installation overrides and the verifier image recipe are i
 
 PRJ-34 · Master of Computer Applications, final year, semester III · Department of SOE · Academic year 2025/2026.
 
-**Contributors:** [Baire Gowda](https://github.com/bairegowda1003) , [Hithaishi S P](https://github.com/HithaishiSP2004) and [Sanjay](https://github.com/sanju722002).
+**Contributors:** [Hithaishi S P](https://github.com/HithaishiSP2004) (project lead), [Baire Gowda](https://github.com/bairegowda1003) and [Sanjay](https://github.com/sanju722002).
 
 **Licensing:** This repository currently contains no project software license.
