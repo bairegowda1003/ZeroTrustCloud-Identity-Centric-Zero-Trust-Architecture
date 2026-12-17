@@ -99,8 +99,8 @@ The Command Center preview above shows the relationships between the labs and th
 Install Node.js 22 and npm. From a shell with Git available:
 
 ```sh
-git clone https://github.com/HithaishiSP2004/ZeroTrustCloud-A-Zero-Trust-Architecture-Framework.git
-cd ZeroTrustCloud-A-Zero-Trust-Architecture-Framework
+git https://github.com/bairegowda1003/ZeroTrustCloud-Identity-Centric-Zero-Trust-Architecture
+cd ZeroTrustCloud-Identity-Centric-Zero-Trust-Architecture
 npm ci
 npm run dev
 ```
