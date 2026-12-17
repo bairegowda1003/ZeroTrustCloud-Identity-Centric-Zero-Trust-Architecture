@@ -75,7 +75,8 @@ try {
   await call('Page.addScriptToEvaluateOnNewDocument',{source:`
     window.fabricEvents = [];
     window.fabricBounds = [];
-    const shellBounds = () => [...document.querySelectorAll('.shell-header,.shell-header > *,.shell-navigation,main')]
+    // The temporary launch overlay is also a main element and unmounts during the reveal.
+    const shellBounds = () => [...document.querySelectorAll('.shell-header,.shell-header > *,.shell-navigation,main.main-content-viewport')]
       .map(el => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
     document.addEventListener('animationstart', event => {
       window.fabricEvents.push(event.animationName);
@@ -129,6 +130,32 @@ try {
   const openSettings="document.querySelector('.shell-dialog').open";
   await click(button('Integrations'));
   await until("document.querySelector('.shell-integrations').innerText.includes('Cluster status API reachable')");
+  const performanceText = () => evaluate(`(() => {
+    const section = document.querySelector('.hub-performance').cloneNode(true);
+    section.querySelectorAll('[role=tooltip]').forEach(el=>el.remove());
+    return section.textContent;
+  })()`);
+  const historical = await performanceText();
+  assert.match(historical,/Historical benchmark.*17 Dec 2026/);
+  assert.match(historical,/Workload resilience.*Incomplete.*HTTP 200/);
+  assert.match(historical,/Maximum capacity remains unknown/);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.hub-performance dd')].map(e=>e.textContent)"),
+    ['72/72','42/42','0']);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.perf-point strong')].map(e=>e.textContent)"),
+    ['3.277 s','3.633 s','4.299 s','5','10','15']);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('[data-metric=seconds] .perf-grid span')].map(e=>e.textContent)"),
+    ['5.0','4.0','3.0','2.0','1.0','0.0']);
+  await focus('.perf-switch input:checked');
+  await key('ArrowRight',39);
+  await until("document.querySelector('.perf-summary dd').textContent==='12/12'");
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.perf-summary dd')].map(e=>e.textContent)"),['12/12','7/7','0']);
+  assert.equal(await evaluate("document.querySelectorAll('.perf-point[aria-pressed=true]').length"),2);
+  await focus('.perf-point');
+  await until("document.querySelector('.perf-point [role=tooltip]')?.textContent.includes('5 requests')");
+  await key('Escape',27);
+  await until("!document.querySelector('.perf-point [role=tooltip]')");
+  await key('Enter',13);
+  await until("document.querySelector('.perf-summary dd').textContent==='72/72'");
   for (const [width,height] of [[390,844],[768,1024],[1366,768],[1440,900],[1536,864],[1920,1080]]) {
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     for (const theme of ['dark','light']) {
@@ -195,6 +222,22 @@ try {
       await until("!document.querySelector('.shell-integrations header button').disabled");
       await evaluate("document.querySelector('main').scrollTo({top:0,behavior:'instant'})");
       await capture(theme,width+'-hub');
+      assert.ok(await evaluate(`[...document.querySelectorAll('.perf-chart,.perf-summary,.perf-summary dl,.perf-summary dd')]
+        .every(el=>el.clientWidth>0 && el.scrollWidth<=el.clientWidth+1)`));
+      assert.ok(await evaluate(`[...document.querySelectorAll('.perf-grid span')].every(el=>
+        el.offsetHeight < 2 * parseFloat(getComputedStyle(el).fontSize))`),'Axis labels stay on one line');
+      assert.ok(await evaluate(`[...document.querySelectorAll('.perf-dot,.perf-bar')].every((el,i)=>{
+        const plot=el.closest('.perf-plot').getBoundingClientRect();
+        const mark=el.getBoundingClientRect();
+        if(i>=3) return Math.abs(mark.height/plot.height-[5,10,15][i-3]/15)<.002;
+        const fraction=(plot.bottom-mark.top-mark.height/2)/plot.height;
+        return Math.abs(fraction-[3.277,3.633,4.299][i]/5)<.002;
+      })`));
+      if(output && (width===390 || width===1440)) {
+        await evaluate("document.querySelector('.hub-performance').scrollIntoView({block:'center',behavior:'instant'})");
+        await capture(theme,width+'-performance');
+        await evaluate("document.querySelector('main').scrollTo({top:0,behavior:'instant'})");
+      }
       if (width===390 && output) {
         await evaluate("document.querySelector('.hub-cloud').scrollIntoView({block:'end',behavior:'instant'})");
         await capture(theme,width+'-cloud');
@@ -336,6 +379,7 @@ try {
   assert.equal(await evaluate(morph),'none');
   await click(button('Integrations'));
   await until("document.querySelector('.shell-integrations').innerText.includes('Cluster status API unavailable')");
+  assert.equal(await performanceText(),historical,'Saved measurements survive a failed live API load');
   await click(menu);
   assert.match(await evaluate("document.querySelector('.shell-popover').innerText"),/API unavailable/);
   assert.equal(await evaluate("!!document.querySelector('.shell-popover time')"),false);
